@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>TikTokClientKey</key>
+    <string>$(TIKTOK_CLIENT_KEY)</string>
+    <key>DouyinAppID</key>
+    <string>$(DOUYIN_CLIENT_KEY)</string>
+    <key>LSApplicationQueriesSchemes</key>
+    <array>
+        <string>tiktoksharesdk</string>
+        <string>snssdk1180</string>
+        <string>snssdk1233</string>
+        <string>douyinopensdk</string>
+        <string>douyinliteopensdk</string>
+        <string>douyinsharesdk</string>
+        <string>snssdk1128</string>
+    </array>
+    <key>CFBundleURLTypes</key>
+    <array>
+        <dict>
+            <key>CFBundleURLSchemes</key>
+            <array>
+                <string>$(TIKTOK_URL_SCHEME)</string>
+            </array>
+        </dict>
+        <dict>
+            <key>CFBundleURLSchemes</key>
+            <array>
+                <string>$(DOUYIN_URL_SCHEME)</string>
+            </array>
+        </dict>
+    </array>
+</dict>
+</plist>

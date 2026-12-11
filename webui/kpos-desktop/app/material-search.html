@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>图片＋视频搜索 · KPOS</title>
+</head>
+<body>
+  <main class="material-page">
+    <header>
+      <a href="/#/tools?tool=find">返回 KPOS 工具</a>
+      <h1>图片＋视频搜索</h1>
+    </header>
+    <p id="sign-in" hidden>请先<a href="/#/login">登录 KPOS</a>，再打开此页。</p>
+    <form id="material-form" hidden>
+      <label for="material-query">新闻线索</label>
+      <input id="material-query" type="search" required minlength="2" maxlength="600" placeholder="人物、地点或事件关键词">
+      <button type="submit">搜索</button>
+      <small>每个账号每天 20 次，按泰国时间零点重置。</small>
+    </form>
+    <p id="material-status" role="status" aria-live="polite"></p>
+    <ul id="material-results"></ul>
+  </main>
+  <script type="module" src="./material-search.ts"></script>
+</body>
+</html>

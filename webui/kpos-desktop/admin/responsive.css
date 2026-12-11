@@ -1,0 +1,14 @@
+.admin-mobile-nav { display: none; }
+@media (max-width: 760px) {
+  .admin-shell .main { padding-bottom: calc(65px + env(safe-area-inset-bottom)); }
+  .admin-shell .top { padding-inline: 12px; gap: 6px; }
+  .admin-shell .top .right { gap: 5px; min-width: 0; }
+  .admin-shell .top select { min-width: 0; font-size: 12px; }
+  .admin-shell .top .who { display: none; }
+  .admin-shell .body > section, .admin-shell .body > form { max-width: 100%; min-width: 0; }
+  .admin-shell .body > form { flex-basis: auto !important; width: 100%; }
+  .admin-mobile-nav { position: fixed; z-index: 15; inset: auto 0 0; display: flex; gap: 3px; overflow-x: auto; padding: 5px 6px env(safe-area-inset-bottom); background: var(--p-dark); }
+  .admin-mobile-nav a, .admin-mobile-nav button { display: grid; justify-items: center; align-content: center; gap: 3px; flex: 1 0 51px; min-height: 47px; padding: 2px; border: 0; border-radius: 8px; background: none; color: #F1EBFF; font-size: 11px; white-space: nowrap; text-decoration: none; }
+  .admin-mobile-nav .on { background: rgba(255,255,255,.17); color: white; }
+  .admin-mobile-nav [role='alert'] { color: white; min-width: 100px; }
+}

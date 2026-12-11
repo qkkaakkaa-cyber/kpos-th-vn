@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="zh-Hans">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>现场素材审核 · KPOS</title>
+<style>
+  :root{color:#211b2e;background:#f6f3fa;font:16px system-ui,sans-serif}
+  *{box-sizing:border-box}
+  body{margin:0}
+  main{max-width:58rem;margin:auto;padding:1.35rem}
+  header,.actions,summary{display:flex;gap:.75rem;align-items:center;flex-wrap:wrap}
+  header{justify-content:space-between}
+  h1{font-size:1.65rem;margin:.5rem 0}
+  .muted,time{color:#615870;font-size:.9rem}
+  #status{min-height:1.5rem;margin:.75rem 0}
+  details{margin-bottom:.65rem;background:white;border:1px solid #dfd8ea;border-radius:.75rem;padding:.85rem 1rem}
+  summary{cursor:pointer;justify-content:space-between;min-height:2.5rem}
+  summary strong{max-width:100%;overflow-wrap:anywhere}
+  p{white-space:pre-wrap;overflow-wrap:anywhere}
+  button,a{font:inherit}
+  button{padding:.55rem .85rem;border:1px solid #d7cee6;border-radius:.5rem;background:white;color:#3f2a70;cursor:pointer}
+  button.primary{background:#6746a4;border-color:#6746a4;color:white}
+  button:disabled{opacity:.5;cursor:wait}
+  a{color:#573793}
+  video{width:100%;max-width:24rem;max-height:65vh;background:#18161c;border-radius:.5rem}
+  .actions{margin-top:.6rem}
+</style>
+<main>
+  <header><h1>现场素材审核</h1><button id="refresh" type="button">刷新</button></header>
+  <p id="status" class="muted" role="status"></p>
+  <div id="list"></div>
+</main>
+<script type="module">
+const base = new URL('./', location.href).pathname.replace(/\/$/, '');
+const status = document.querySelector('#status');
+const list = document.querySelector('#list');
+const refresh = document.querySelector('#refresh');
+const labels = {
+  awaiting_review: '待审核', review_rejected: '已退回', queued: '等待制作',
+  script_ready: '已写稿', rendering: '正在制作', in_works: '已进作品', in_records: '已进入编辑记录',
+  needs_editor: '制作需处理', skipped: '已跳过', review_expired: '素材已过期'
+};
+const dateFormat = new Intl.DateTimeFormat('zh-CN', {
+  timeZone: 'Asia/Bangkok', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit'
+});
+async function request(path = '', body) {
+  const token = sessionStorage.getItem('kpos.token') || localStorage.getItem('kpos.token');
+  const headers = {Accept: 'application/json'};
+  if (token) headers.Authorization = 'Bearer ' + token;
+  if (body) headers['Content-Type'] = 'application/json';
+  const response = await fetch(base + path, {
+    headers, method: body ? 'POST' : 'GET', body: body ? JSON.stringify(body) : undefined
+  });
+  const data = await response.json();
+  if (!response.ok) {
+    const failure = new Error(data.detail || data.message || '请求失败，请重试。');
+    failure.status = response.status;
+    throw failure;
+  }
+  return data;
+}
+function node(tag, text, className) {
+  const result = document.createElement(tag);
+  if (text) result.textContent = text;
+  if (className) result.className = className;
+  return result;
+}
+function card(item) {
+  const group = node('details');
+  const summary = node('summary');
+  const description = (item.description || '').replace(/\s+/g, ' ').trim();
+  summary.append(node('strong', description.slice(0, 64) || item.title),
+                 node('span', (labels[item.state] || item.state) + ' · ' +
+                      dateFormat.format(item.published * 1000), 'muted'));
+  group.append(summary, node('p', item.description || '原帖未附说明。'));
+  if (item.error) group.append(node('p', item.error, 'muted'));
+  const player = node('div');
+  group.append(player);
+  const actions = node('div', '', 'actions');
+  const watch = node('button', '播放原片');
+  const original = node('a', '打开原帖');
+  original.href = item.url;
+  original.rel = 'noopener noreferrer';
+  original.target = '_blank';
+  actions.append(watch, original);
+  const resource = '/' + encodeURIComponent(item.id);
+  watch.onclick = async () => {
+    watch.disabled = true;
+    try {
+      const {ticket} = await request(resource + '/preview', {});
+      const video = node('video');
+      video.controls = true;
+      video.playsInline = true;
+      video.src = base + resource + '/video?ticket=' + encodeURIComponent(ticket);
+      player.replaceChildren(video);
+      video.play().catch(() => {});
+    } catch (error) {
+      player.replaceChildren(node('p', error.message));
+    } finally { watch.disabled = false; }
+  };
+  if (item.state === 'awaiting_review') {
+    const accept = node('button', '继续制作', 'primary');
+    const reject = node('button', '退回');
+    async function decide(value) {
+      accept.disabled = reject.disabled = true;
+      try {
+        await request(resource + '/decision', {decision:value});
+        await load();
+      } catch (error) {
+        status.textContent = error.message;
+      } finally { accept.disabled = reject.disabled = false; }
+    }
+    accept.onclick = () => decide('continue');
+    reject.onclick = () => decide('reject');
+    actions.append(accept, reject);
+  }
+  group.append(actions);
+  return group;
+}
+async function load() {
+  refresh.disabled = true;
+  status.textContent = '正在读取…';
+  try {
+    const {items} = await request();
+    list.replaceChildren(...items.map(card));
+    status.textContent = items.length ? '待审核 ' + items.filter(x => x.state === 'awaiting_review').length + ' 条' : '暂无现场素材。';
+  } catch (error) {
+    list.replaceChildren();
+    status.textContent = error.status === 401 ? '请先登录 KPOS，再回到此页刷新。' : error.message;
+    if (error.status === 401 || error.status === 403) {
+      const login = node('a', ' 打开 KPOS 登录');
+      login.href = '/#/login';
+      login.target = '_blank';
+      login.rel = 'noopener';
+      status.append(login);
+    }
+  } finally { refresh.disabled = false; }
+}
+refresh.onclick = load;
+load();
+</script>

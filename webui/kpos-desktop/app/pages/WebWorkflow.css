@@ -1,0 +1,105 @@
+.workflow-page {
+  display: grid;
+  gap: 16px;
+  padding: 24px 28px 36px;
+}
+.workflow-intro h2 {
+  margin: 0;
+  font-size: 25px;
+  line-height: 1.4;
+}
+.workflow-intro p {
+  margin: 5px 0 0;
+  color: var(--grey);
+  font-size: 15px;
+}
+.workflow-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(280px, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+.workflow-grid > * {
+  min-width: 0;
+}
+.workflow-form {
+  gap: 14px;
+}
+.workflow-form h3, .workflow-form p {
+  margin: 0;
+}
+.workflow-form textarea {
+  resize: vertical;
+  line-height: 1.65;
+}
+.workflow-fields {
+  display: grid;
+  grid-template-columns: minmax(150px, 0.65fr) minmax(0, 1fr);
+  gap: 12px;
+}
+.workflow-fields .in {
+  width: 100%;
+  min-width: 0;
+}
+.workflow-progress {
+  width: 100%;
+  accent-color: var(--p);
+}
+.workflow-query {
+  overflow-wrap: anywhere;
+}
+.workflow-query strong {
+  display: inline-block;
+  margin-right: 7px;
+}
+.workflow-assets, .workflow-sources {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.workflow-asset {
+  display: flex;
+  align-items: flex-start;
+  padding: 12px 0;
+  gap: 12px;
+  border-top: 1px solid var(--line2);
+}
+.workflow-asset > .col {
+  min-width: 0;
+  gap: 5px;
+  overflow-wrap: anywhere;
+}
+.workflow-asset-meta { gap: 7px; }
+.workflow-poster {
+  display: grid;
+  place-items: center;
+  flex: 0 0 100px;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--p-sel);
+  color: var(--p-deep);
+}
+.workflow-poster img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.workflow-range { color: var(--p-deep); }
+.workflow-sources li {
+  display: grid;
+  gap: 3px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line2);
+  overflow-wrap: anywhere;
+}
+.workflow-empty { padding: 6px 0; }
+@media (max-width: 1080px) {
+  .workflow-page { padding: 18px; }
+  .workflow-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 560px) {
+  .workflow-page { padding: 14px 12px 24px; }
+  .workflow-fields { grid-template-columns: minmax(0, 1fr); }
+  .workflow-poster { flex-basis: 74px; }
+}
